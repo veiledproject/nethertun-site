@@ -1,0 +1,269 @@
+/* Nethertun: a winter valley above the ground line, black rock and ice below it. Two
+   colours carry meaning: ice for the interface, ember for your software. */
+/* The page's head preloads the fonts, and `optional` never replaces a face
+   once text is drawn, so nothing jumps. Where a font comes too late, Arial
+   stands in at Space Grotesk's measurements for that visit. */
+@font-face { font-family: "Space Grotesk"; src: url(/fonts/SpaceGrotesk.woff2) format("woff2"); font-weight: 400 500; font-display: optional; }
+@font-face { font-family: "JetBrains Mono"; src: url(/fonts/JetBrainsMono-Regular.woff2) format("woff2"); font-weight: 400; font-display: optional; }
+@font-face { font-family: "JetBrains Mono"; src: url(/fonts/JetBrainsMono-Medium.woff2) format("woff2"); font-weight: 500; font-display: optional; }
+@font-face { font-family: "Grotesk fallback"; src: local("Arial"); size-adjust: 109%; ascent-override: 90.3%; descent-override: 26.8%; line-gap-override: 0%; }
+:root {
+  color-scheme: dark;
+  --soil: #04060b; --peat: #0b0f14; --clay: #10161d; --seam: rgb(140 200 230 / 16%); --edge: #57738a;
+  --frost: #eef4f9; --bone: #d9e4ee; --ash: #8a9bb0; --ice: #8ec9f0; --rune: #7b9cb4; --ember: #ff5a3c;
+  --sans: "Space Grotesk", "Grotesk fallback", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ww: min(860px, 100vw - 48px); --wh: calc(var(--ww) * .1869);
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--soil); -webkit-text-size-adjust: 100%; }
+/* Set after the page has loaded: before that, the browser would glide to
+   the place it restores on a reload. */
+html.loaded { scroll-behavior: smooth; }
+body { font: 400 1.0625rem/1.65 var(--sans); color: var(--bone); overflow-x: clip; }
+a { color: var(--ice); text-underline-offset: .2em; }
+a:hover { color: #fff; }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+
+/* The family's cut plane: the top left and bottom right corners go at 45
+   degrees, and the edge follows. The box itself is not clipped, so a
+   focus ring stays whole. Plate and label change in the same frame: a fade
+   of the plate would pass the colour of the label and hide it. */
+.cut { --k: 12px; --rim: var(--edge); --fill: var(--soil); position: relative; isolation: isolate; }
+.cut::before, .cut::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--rim); clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k)); }
+.cut::after { inset: 1px; background: var(--fill); }
+code { font-family: var(--mono); font-size: .9em; }
+/* Space Grotesk's plain D; its default one has slab serifs. */
+body { font-feature-settings: "ss04"; } code, pre, .install, .picture .m, .picture .cap { font-feature-settings: normal; }
+.icons { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 9; background: var(--soil); color: #fff; padding: .75rem 1rem; }
+.skip:focus { top: 1rem; }
+.wrap { width: min(1080px, 100% - 48px); margin-inline: auto; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+/* The bar keeps the mark; the name joins it once the large one has gone. */
+.bar { position: sticky; top: 0; z-index: 5; height: 60px; margin-bottom: -60px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 clamp(16px, 3vw, 40px); color: #fff; }
+/* Once scrolled, the bar is a pane of ice: frosted, lit along its lower
+   edge, with a faint glow on what passes beneath. */
+.bar::before, .bar::after { content: ""; position: absolute; z-index: -1; pointer-events: none; transition: opacity .45s; }
+.bar::before { inset: 0; background: linear-gradient(rgb(150 196 230 / 20%), rgb(96 140 176 / 13%)), rgb(9 14 20 / 62%); -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow: inset 0 1px rgb(255 255 255 / 9%), 0 6px 18px rgb(0 0 0 / 40%); }
+.bar::after { inset: auto 0 -22px; height: 23px; background: linear-gradient(90deg, transparent, rgb(205 234 252 / 95%) 22%, rgb(142 201 240 / 60%) 60%, transparent) 0 0 / 100% 1px no-repeat, radial-gradient(60% 100% at 32% 0, rgb(142 201 240 / 28%), transparent); }
+.clear::before, .clear::after { opacity: 0; }
+/* Without a script, the scroll itself brings in the pane and the name where
+   the browser can do that, and elsewhere both are always there. */
+@media (scripting: none) {
+  .bar.clear::before, .bar.clear::after, .bar.at-top .name { opacity: 1; transform: none; }
+  @supports (animation-timeline: scroll()) {
+    .bar.clear::before, .bar.clear::after, .bar.at-top .name { animation: arrive linear both; animation-timeline: scroll(root); animation-range: 0 24px; }
+    .bar.at-top .name { animation-range: 62svh 74svh; }
+  }
+}
+@keyframes arrive { from { opacity: 0; } }
+.bar a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+.bar a:hover { color: var(--ice); }
+.brand { gap: 12px; } .icon { width: 28px; height: 28px; fill: currentColor; } .name { width: 124px; transition: opacity .5s, transform .5s; }
+.at-top .name { opacity: 0; transform: translateX(-6px); }
+.bar ul { white-space: nowrap; list-style: none; padding: 0; display: flex; align-items: center; gap: clamp(12px, 2.6vw, 32px); font-size: .9375rem; font-weight: 500; }
+.gh-link { min-width: 44px; margin-right: -12px; } .gh { width: 20px; height: 20px; }
+
+/* Above the ground: a rendered valley in three layers of depth, with fog
+   between them. The script moves the layers against each other. */
+.sky { position: relative; height: 80svh; min-height: 540px; max-height: 1150px; display: flex; flex-direction: column; color: #fff; background: #1b2733; }
+.land { position: absolute; inset: 0; overflow: hidden; }
+/* The layers show together, once the script has all of them: one by one,
+   the far slopes would show through where the near snow belongs. Until
+   then a tiny picture of the whole valley stands in, here in the
+   stylesheet so that the first frame has it. If the script never comes,
+   the layers show after a while without it. */
+.land::before { content: ""; position: absolute; inset: 0; background: url(data:image/webp;base64,UklGRuABAABXRUJQVlA4INQBAABQDQCdASpgADIAPsFWo00npKMiqrYLAPAYCWcAzNA/60tYL8TyOfyBF56Z/iegtUGnSrefadmpCru4eh34ace/FWqF6KejHdb1OFhs8zPsqnDhbcKc+UpByofHoRuwrS8ifoptCfqaclydH3hjklOyt7mAAP7NbCz2WUfezCV12eOgENRBiEnY9waSG9iezDe9ZcsSGcbJvUa+/9WUlOvyDkbw3z+23xrl7xarLfxnNytLP5cMFwzwWyHvEcujIBMjBEktfrlNubXmE3mrxFPrUfdMvVYRiAV5u6RLkD1O9rgtmmtUjwYnz0WHFy3P/yAxRR0TswQhP5TEs6qK0JrsDkU18zKjK1+EbpDPACQCl6CR8BwxVvchyVsKthB7veWlbz3q5vXqwoDzVE+TAvOJ1H9UdAuGeP82mu08D+viqRLqYOeGkI+Lf/rg0ThtxTa3FREQWta4SubGO3bKAuI+ZtzD2M5oHQkiPzEPi/yyg/AHAdl3RNBJsHLZ7tGAzJ/JJesEH6CVlolkOnC4sVDlTGMhgkrZ7ubt58+1uO9ghCbsQ3VLKd3D7p1I26AQBheBV5gT1WZ1McCxJASrwU8uv7hrjt9rdUI/jntlNNBGd0FXQAA=) 50% 100% / cover no-repeat; transform-origin: 50% 100%; transform: scale(1.05); filter: blur(6px); }
+.valley { position: absolute; inset: 0; }
+@media (scripting: enabled) {
+  .valley { opacity: 0; transition: opacity .3s; animation: show .3s 4s forwards; }
+  .valley.ready { opacity: 1; animation: none; }
+}
+/* Behind the finished valley the stand-in is only work. */
+.land:has(.valley.ready)::before { visibility: hidden; transition: visibility 0s .4s; }
+@keyframes show { to { opacity: 1; } }
+.ly { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; transform-origin: 50% 100%; transform: translate3d(calc(var(--x, 0) * 1px), calc(var(--y, 0) * 1px), 0) scale(1.05); will-change: transform; }
+/* The far layers stay behind as the page scrolls. The browser moves them
+   where it can, right from the first frame; elsewhere the script does. */
+@supports (animation-timeline: scroll()) {
+  .far, .mid, .land::before { animation: lag linear both; animation-timeline: scroll(root); animation-range: 0 1150px; }
+  .far { --lag: 345px; } .mid, .land::before { --lag: 172.5px; }
+}
+@keyframes lag { from { translate: 0 0; } to { translate: 0 var(--lag); } }
+/* The light of the port house, up to the sky. Its place is in the units of
+   the picture, which the drawing covers as the layers do. */
+.light { filter: blur(5px); animation: breathe 7s ease-in-out infinite; } .light path { fill: url(#to-sky); }
+@supports (animation-timeline: scroll()) {
+  .mid.light { animation: lag linear both, breathe 7s ease-in-out infinite; animation-timeline: scroll(root), auto; animation-range: 0 1150px, normal; }
+}
+/* The script sets `calm` where the browser draws too slowly, as it does
+   without a graphics processor, and `away` on what is out of view. The
+   light still follows the scroll with its layer. */
+:is(.calm, .away) :is(.injector circle, .fog, .light, .flow path, .packets path) { animation-play-state: paused; }
+@supports (animation-timeline: scroll()) { :is(.calm, .away) .mid.light { animation-play-state: running, paused; } }
+@keyframes breathe { 50% { opacity: .62; } }
+.fog { position: absolute; left: 0; width: 200%; height: 38%; background: url(/img/fog.avif) 0 0 / 50% 100% repeat-x; animation: drift 120s linear infinite; }
+.f1 { bottom: 20%; opacity: .55; } .f2 { bottom: 4%; opacity: .5; animation-duration: 75s; animation-direction: reverse; }
+@keyframes drift { to { transform: translateX(-50%); } }
+.land::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(12 20 29 / 62%), transparent 58%); }
+/* As soft as the rendered mountains round it. */
+#cable { position: absolute; filter: blur(.5px); }
+/* Under the port stone, behind the wordmark. Its softness is in its gradients:
+   Safari draws no CSS filter on a shape inside an SVG. */
+.injector { position: absolute; z-index: 1; top: 2px; left: calc(50% + var(--ww) * .1725); width: calc(var(--ww) * .2325); translate: -50% 0; pointer-events: none; }
+.injector circle { animation: inject 11s linear infinite; }
+.injector .in { transform: translateY(40px); opacity: .6; } .injector .out { transform: translateY(62px); opacity: .5; animation-duration: 13s; animation-direction: reverse; }
+.injector circle:nth-of-type(2) { animation-delay: -4.1s; } .injector circle:nth-of-type(3) { animation-delay: -7.6s; transform: translateY(84px); opacity: .3; } .injector circle:nth-of-type(5) { animation-delay: -6.2s; transform: translateY(24px); }
+@keyframes inject { from { transform: translateY(2px); opacity: 0; } 15% { opacity: .75; } 55% { opacity: .5; } to { transform: translateY(112px); opacity: 0; } }
+#snow { position: absolute; inset: 0; width: 100%; height: 100%; }
+.say { position: relative; z-index: 2; display: grid; justify-items: center; text-align: center; padding: clamp(66px, 8svh, 120px) 20px 0; }
+.runes { font-size: 1.25rem; letter-spacing: .7em; margin-right: -.7em; color: #c4d6e3; margin-bottom: 1rem; }
+h1 { font-weight: 400; font-size: clamp(2.125rem, 4.4vw, 4.5rem); line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; text-shadow: 0 2px 40px rgb(8 16 24 / 55%); }
+.word { position: relative; z-index: 2; display: block; width: var(--ww); height: var(--wh); margin: auto auto calc(var(--wh) * -.525); }
+
+/* Below it. */
+/* The gradient has the colours of the ice, for the first frames. */
+.earth { position: relative; background: var(--soil) no-repeat; background-image: url(/img/ice.webp), linear-gradient(#212c35, #1c252e 12%, #11171c 29%, #0a0d11 46%, #06080a 62%, #04060b); background-size: max(100%, 1600px) auto, 100% max(45.8vw, 733px); background-position: 50% 0; }
+.earth::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: #fff; box-shadow: 0 0 34px 5px rgb(170 210 240 / 32%); }
+.intro { text-align: center; padding-top: calc(var(--wh) * .525 + 1.75rem); position: relative; padding-bottom: 0; }
+.lead { font-size: clamp(1.1875rem, 2.3vw, 1.5rem); line-height: 1.5; color: #b6c5d4; }
+.lead strong { font-weight: 500; color: #fff; }
+.get { margin-top: 1.5rem; }
+.install { --rim: #4b687d; --fill: #060a12; display: inline-flex; max-width: 100%; text-align: left; filter: drop-shadow(0 14px 30px rgb(142 201 240 / 16%)); }
+.install code { min-width: 0; overflow-x: auto; white-space: pre; padding: 18px 22px 18px 24px; font: 500 1.125rem/1 var(--mono); color: #fff; }
+.prompt { color: var(--ember); margin-right: 14px; user-select: none; } .pkg { color: var(--ice); }
+.copy { flex: none; align-self: stretch; min-width: 56px; padding: 0; border: 0; border-left: 1px solid rgb(140 220 240 / 32%); background: none; color: var(--ash); cursor: pointer; }
+@media (scripting: none) { .copy { display: none; } }
+.copy:hover { color: var(--ice); background: rgb(142 201 240 / 8%); } .copy:active svg { translate: 0 1px; }
+.copy:focus-visible { outline-offset: -4px; }
+.install .copy:not(:focus-visible) { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+.copy svg { width: 15px; height: 15px; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.2; }
+.copy .ok, .done .ico { display: none; } .done .ok { display: inline; color: var(--ice); }
+.state { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; }
+.chip { border: 1px solid rgb(255 90 60 / 45%); padding: 3px 8px; color: var(--ember); font: 500 .75rem/1.35 var(--mono); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.fine { font-size: .9375rem; color: var(--ash); margin-top: .75rem; }
+.roots { margin: 3rem 0 -48px; }
+.roots ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); font-weight: 500; font-size: clamp(.8125rem, 2.4vw, 1.0625rem); }
+.roots svg { display: block; width: 100%; height: 190px; margin-top: .75rem; }
+.roots path { stroke: #7e9db3; vector-effect: non-scaling-stroke; }
+.roots .flow path { stroke: var(--ember); stroke-width: 3; stroke-dasharray: 3 97; animation: flow 4.5s linear infinite; }
+.roots .flow path:nth-child(2) { animation-delay: -1.7s; } .roots .flow path:nth-child(3) { animation-delay: -3.1s; }
+.roots .flow path:nth-child(4) { animation-delay: -.8s; } .roots .flow path:nth-child(5) { animation-delay: -2.4s; }
+@keyframes flow { from { stroke-dashoffset: 3; } to { stroke-dashoffset: -97; } }
+
+section { padding-block: clamp(5rem, 10vw, 8.5rem) clamp(3rem, 5vw, 4.5rem); position: relative; }
+section > * { position: relative; z-index: 2; }
+section[id] { scroll-margin-top: 24px; }
+h2 { font-weight: 400; font-size: clamp(2rem, 4.8vw, 3.5rem); line-height: 1.06; letter-spacing: -.025em; color: #fff; }
+h3 { font-weight: 500; font-size: 1.1875rem; color: #fff; line-height: 1.35; }
+.sub { max-width: 58ch; margin-top: 1.125rem; color: #b6c5d4; font-size: 1.125rem; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+
+.bench { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); margin-top: 2.5rem; padding: 1px; } .bench.cut { --k: 18px; --rim: #2c3d4b; }
+.code { min-width: 0; }
+/* Both halves open with the same row, on one line across the panel. */
+.head { display: flex; align-items: center; height: 46px; padding: 0 0 0 1.25rem; border-bottom: 1px solid #2c3d4b; color: var(--ash); font: 500 .75rem/1 var(--mono); }
+.head b { flex: 1; font-weight: 500; font-size: .8125rem; color: var(--frost); } .head .copy { border-color: #2c3d4b; }
+.code pre { overflow-x: auto; margin: 0; padding: .875rem 1.25rem 1.25rem; background: none !important; font: 400 .84375rem/1.72 var(--mono); }
+.code pre code { font: inherit; }
+.pick { border-left: 1px solid #2c3d4b; padding: 0 0 1.25rem; }
+.pick legend { float: left; width: 100%; letter-spacing: .1em; text-transform: uppercase; }
+/* One strip, whatever the width: the names share the line, and the chosen
+   one is lit from its lower edge. */
+.opts { clear: both; display: flex; padding-inline: .5rem; border-bottom: 1px solid #2c3d4b; }
+.opts label { position: relative; flex: 1 1 auto; margin-bottom: -1px; cursor: pointer; }
+.opts input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.opts span { display: flex; align-items: center; justify-content: center; min-height: 46px; border-bottom: 2px solid transparent; color: var(--ash); font-size: clamp(.8125rem, 3.6vw, .9375rem); transition: color .15s; }
+.opts input:hover + span { color: #fff; }
+.opts input:checked + span { color: #fff; border-color: var(--ice); background: linear-gradient(transparent, rgb(142 201 240 / 20%)); }
+.opts input:focus-visible + span { outline: 2px solid var(--ice); outline-offset: -3px; }
+.how { display: none; margin-top: 1.25rem; padding-inline: 1.25rem; }
+.how dt { color: var(--ash); font-size: .875rem; margin-top: 1rem; }
+.how dd { padding: 0; color: #fff; line-height: 1.45; }
+.pick:has(#s1:checked) .h1, .pick:has(#s2:checked) .h2, .pick:has(#s3:checked) .h3, .pick:has(#s4:checked) .h4, .pick:has(#s5:checked) .h5 { display: block; }
+
+/* The device picture. */
+.picture { display: block; width: 100%; height: auto; margin-top: 2.75rem; font-family: var(--sans); }
+.narrow { display: none; }
+.picture text { text-anchor: middle; fill: var(--ash); } .picture .l { text-anchor: start; }
+.picture .t { fill: var(--bone); } .picture .b { font-weight: 500; fill: #fff; }
+.picture .m, .picture .cap { font-family: var(--mono); } .picture .cap { letter-spacing: .2em; }
+.frame + .cap { text-anchor: start !important; }
+.picture path { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+.picture .frame { fill: rgb(10 14 19 / 88%); } .picture .plain, .picture .card { fill: var(--soil); } .picture .os { fill: var(--clay); }
+.picture .teeth { stroke: #3a4854; } .picture .cable { stroke-width: 4; } .waves path { stroke-width: 3; }
+.picture .out { stroke-dasharray: 5 6; fill: rgb(7 9 12 / 70%); } .picture .line { stroke: #9fb6c6; }
+.picture .port { fill: #000; }
+.picture path.ice { stroke: var(--ice); } .picture .card.ice { fill: #0f1d2a; stroke-width: 2.5; } .picture text.ice { fill: var(--ice); } .picture text.ember { fill: #ff7a60; }
+.picture .soft { fill: #1c0d0b; stroke: var(--ember); stroke-width: 2.5; } .picture .live { stroke: var(--ember); stroke-width: 4; }
+.packets path { stroke: none; fill: #fff; animation: down 2.4s linear infinite; }
+.packets .p2 { animation-delay: -.8s; } .packets .p3 { animation-direction: reverse; animation-delay: -1.3s; }
+@keyframes down { 0% { transform: translateY(6px); opacity: 0; } 12%, 88% { opacity: 1; } 100% { transform: translateY(calc(var(--run) - 6px)); opacity: 0; } }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; margin-top: 3rem; }
+.pair h3 { font-family: var(--mono); font-weight: 400; color: var(--ice); }
+.pair p, .care p { color: #b6c5d4; margin-top: .375rem; }
+
+.care { list-style: none; padding: 0; margin-top: 2.5rem; display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 3rem; }
+.care li { padding: 1.5rem 0; border-top: 1px solid var(--seam); }
+
+.scroll { overflow-x: auto; margin-top: 2.25rem; }
+.grid { width: 100%; min-width: 660px; table-layout: fixed; border-collapse: collapse; }
+.grid th, .grid td { border-bottom: 1px solid var(--seam); padding: .8125rem .5rem; text-align: center; }
+.grid thead th { font-weight: 500; color: #fff; border-color: var(--edge); }
+.grid th:first-child { width: 40%; text-align: left; padding-left: 0; } .grid tbody th { font-weight: 400; }
+.grid td::before { content: ""; display: inline-block; vertical-align: middle; }
+.y::before { width: 11px; height: 11px; rotate: 45deg; background: var(--ice); }
+.part::before { background: none; box-shadow: inset 0 0 0 2px var(--ice); } .key::before { content: ""; display: inline-block; margin-right: 10px; }
+.n::before { width: 14px; height: 2px; background: var(--edge); }
+
+/* The docs stand inside the enclosure, which the line enters at the top. */
+.docs { text-align: center; padding-bottom: 8rem; }
+.hedge.cut { --k: clamp(24px, 4vw, 48px); --fill: radial-gradient(85% 62% at 50% 0, rgb(110 176 224 / 22%), transparent), var(--peat); scroll-margin-top: 78px; }
+.inside { display: flex; flex-direction: column; align-items: center; padding: 60px clamp(20px, 5vw, 64px) 32px; }
+.inside::before { content: ""; position: absolute; top: 0; left: calc(50% - 18px); width: 36px; height: 42px; background: linear-gradient(var(--ice), var(--ice)) 50% 0 / 3px 100% no-repeat, linear-gradient(#1c2c39, #1c2c39) 0 0 / 100% 1px no-repeat; }
+.tun { width: 104px; overflow: visible; filter: drop-shadow(0 0 14px rgb(120 165 205 / 55%)); } .tun path { fill: none; stroke: #a9c9e0; stroke-width: 7; }
+.gloss { margin-top: .875rem; color: var(--ash); font-size: .9375rem; } .gloss i { color: #fff; }
+.kicker { display: flex; align-items: center; gap: 14px; margin-top: 2rem; color: var(--ice); font: 500 .75rem/1 var(--mono); letter-spacing: .38em; text-transform: uppercase; }
+.kicker::after { margin-left: -.38em; } .kicker::before, .kicker::after { content: ""; width: 34px; height: 1px; background: var(--ice); }
+.docs h2 { margin-top: .875rem; font-size: clamp(2.75rem, 6vw, 4.75rem); line-height: 1; letter-spacing: -.04em; text-shadow: 0 0 70px rgb(142 201 240 / 35%); }
+.docs .sub { max-width: none; margin-top: 1rem; } .docs .install { margin-top: 1.25rem; } .docs .links { justify-content: center; margin-top: 1.25rem; }
+.links .gh { margin-right: 9px; }
+.shelf { list-style: none; padding: 0; width: 100%; margin-top: 2.25rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; text-align: left; }
+.shelf li { position: relative; border-top: 1px solid var(--seam); padding: .75rem 0 .875rem; color: var(--ash); font-size: .9375rem; }
+.shelf a { display: block; color: #fff; font-size: 1.125rem; font-weight: 500; text-decoration: none; } .shelf a::after { content: ""; position: absolute; inset: 0; }
+.shelf a:hover { color: var(--ice); }
+.links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 2rem; }
+.links a { --k: 10px; display: inline-flex; align-items: center; min-height: 46px; padding: 0 1.375rem; color: var(--frost); text-decoration: none; font: 500 .8125rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.links a:hover { --fill: var(--ice); --rim: var(--ice); color: var(--soil); }
+.links .main { --fill: var(--ember); --rim: var(--ember); color: var(--soil); }
+.links .main:hover { --fill: #fff; --rim: #fff; }
+.links a:active { translate: 0 1px; }
+.foot { background: #03050a; padding: 46px 0 60px; font-size: .875rem; color: var(--ash); z-index: 2; }
+.foot::before { height: 1px; background: var(--seam); box-shadow: none; }
+.foot .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; } .foot p + p { margin-top: 10px; }
+.foot .runes { color: var(--rune); font-size: .875rem; margin: 0 0 14px; letter-spacing: .8em; }
+.lost main { min-height: 100svh; display: grid; place-content: center; text-align: center; padding: 24px; } .lost h1 { max-width: none; }
+
+@media (max-width: 860px) { .bench { grid-template-columns: minmax(0, 1fr); } .pick { border-left: 0; border-top: 1px solid #2c3d4b; } }
+@media (max-width: 640px) {
+  .grid { min-width: 500px; font-size: .9375rem; line-height: 1.35; } .grid th:first-child { position: sticky; left: 0; width: 145px; background: var(--soil); }
+  .wrap { width: calc(100% - 40px); } .care, .pair, .shelf, .foot .wrap { grid-template-columns: minmax(0, 1fr); } .foot .wrap { gap: 28px; } .roomy { display: none; }
+  .name { width: 88px; } .brand { gap: 9px; } .icon { width: 26px; height: 26px; } .bar ul { font-size: .875rem; gap: 12px; } .gh-link { min-width: 36px; }
+  .wide { display: none; } .narrow { display: block; }
+  .lead br, h2 br, h1 br { display: none; } .lead strong { display: block; }
+  .install code { padding: 16px; font-size: .9375rem; } .copy { min-width: 48px; }
+  .code pre { font-size: .78125rem; } .roots svg { height: 130px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.loaded { scroll-behavior: auto; } *, ::before, ::after { animation: none !important; }
+  .valley { animation: show 0s 4s forwards !important; } .valley.ready { animation: none !important; }
+  .roots .flow, #snow { display: none; } .packets path { opacity: 1; }
+  .packets .p1 { transform: translateY(calc(var(--run) * .2)); } .packets .p2 { transform: translateY(calc(var(--run) * .5)); } .packets .p3 { transform: translateY(calc(var(--run) * .8)); }
+}
+@media (prefers-reduced-transparency: reduce) { .bar::before { background: #16202a; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (max-width: 359px) { .name { display: none; } }
+@media (forced-colors: active) { .cut { border: 1px solid; } .cut::before, .cut::after { display: none; } .opts input:checked + span { border-color: Highlight; } .y::before, .n::before { forced-color-adjust: none; } }

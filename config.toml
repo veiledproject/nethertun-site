@@ -1,0 +1,18 @@
+# Nethertun's website. `zola build` writes it to public/.
+base_url = "https://nethertun.dev"
+title = "Nethertun"
+compile_sass = false
+build_search_index = false
+generate_feeds = false
+
+[markdown.highlighting]
+# The code sample is coloured at build time.
+style = "inline"
+theme = "nethertun"
+extra_themes = ["themes/nethertun.json"]
+error_on_missing_language = true
+
+[extra]
+# The crate whose release the page shows, read from crates.io at build time.
+crate = "nethertun"
+repo = "https://github.com/veiledproject/nethertun"

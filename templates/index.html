@@ -1,0 +1,289 @@
+{#- The page. The release comes from crates.io at build time. The list of
+    crates answers for a name that is not registered too, with an empty
+    list, so that shows as unreleased, while any failed read fails the
+    build: the page never shows a state it could not check. crates.io asks
+    automated clients to name themselves in a User-Agent. -#}
+{%- set agent = ["User-Agent=zola static site build"] -%}
+{%- set registry = "https://crates.io/api/v1/crates" -%}
+{%- set found = load_data(url=registry ~ "?ids%5B%5D=" ~ config.extra.crate, format="json", headers=agent) -%}
+{%- set record = "" -%}
+{%- if found.crates | length > 0 -%}
+  {%- set_global record = load_data(url=registry ~ "/" ~ config.extra.crate, format="json", headers=agent) -%}
+{%- endif -%}
+{%- set version = "" -%}
+{%- set msrv = "" -%}
+{%- if record -%}
+  {%- set_global version = record.crate.max_stable_version | default(value="") -%}
+  {%- for v in record.versions -%}{%- if v.num == version -%}{%- set_global msrv = v.rust_version | default(value="") -%}{%- endif -%}{%- endfor -%}
+{%- endif -%}
+{%- set major = 0 -%}{%- set minor = 0 -%}
+{%- if version -%}
+  {%- set parts = version | split(pat=".") -%}
+  {%- set_global major = parts | first | int(default=0) -%}
+  {%- set_global minor = parts | nth(n=1) | default(value="0") | int(default=0) -%}
+{%- endif -%}
+{#- A release is 0.1.0 or later; a name held with 0.0.1 is unreleased. -#}
+{%- set released = version and (major > 0 or minor > 0) -%}
+{#- The release line as one number, 2 for 0.2 and 1000 for 1.0, so text for
+    a coming release can wait behind it and appear with that release. -#}
+{%- set line = major * 1000 + minor -%}
+{%- set repo = config.extra.repo -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% include "partials/policy.html" %}
+<title>Nethertun: one virtual network interface for all your platforms</title>
+<meta name="description" content="Virtual network interfaces (TUN and TAP) for Rust, with the same API on Linux, macOS, Windows, Android and iOS.">
+<link rel="canonical" href="{{ config.base_url }}/">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1b2733">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nethertun">
+<meta property="og:title" content="One virtual network interface for all your platforms.">
+<meta property="og:description" content="Linux, macOS, Windows, Android and iOS.">
+<meta property="og:url" content="{{ config.base_url }}/">
+<meta property="og:image" content="{{ config.base_url }}/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Nethertun: one virtual network interface for all your platforms.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareSourceCode",
+ "name": "Nethertun",
+ "description": "Virtual network interfaces (TUN and TAP) for Rust, with the same API on Linux, macOS, Windows, Android and iOS.",
+ "url": "{{ config.base_url }}/",
+ "codeRepository": "{{ repo }}",
+ "programmingLanguage": "Rust",
+ "runtimePlatform": "Linux, macOS, Windows, Android, iOS",
+{% if released %} "version": "{{ version }}",
+{% endif %} "license": ["https://spdx.org/licenses/MIT.html", "https://spdx.org/licenses/Apache-2.0.html"],
+ "keywords": ["Rust", "networking", "TUN", "TAP", "VPN", "virtual network interface"],
+ "isPartOf": {"@type": "Organization", "name": "The Veiled Project", "url": "https://veiledproject.org/"}}
+</script>
+<link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/JetBrainsMono-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/img/fog.avif" as="image" type="image/avif">
+<link rel="preload" href="/img/ice.webp" as="image">
+<link rel="stylesheet" href="/css/page.css?v={{ get_hash(path="css/page.css", sha_type=256, base64=false) | truncate(length=10, end="") }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="scene" aria-hidden="true"></canvas>
+<svg class="icons" aria-hidden="true">
+  <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><path d="M5.5 5.5H13.5V13.5H5.5ZM10.5 3.5V2.5H2.5V10.5H3.5"/></symbol>
+  <symbol id="i-done" viewBox="0 0 16 16"><path d="M3 8.5L6.5 12L13 4.5"/></symbol>
+</svg>
+
+<nav class="bar at-top clear" aria-label="Main">
+  <a class="brand" href="#top" aria-label="Nethertun">
+    <svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path d="M120 236V92H164L252 219 236 236H220L172 167V236Z
+    M340 236V131L392 92V236Z"/>
+  <path stroke="currentColor" stroke-width="8" d="M56 256H206M306 256H456"/>
+  <path d="M256 236 276 256 256 276 236 256Z"/>
+  <path d="M392 276V420H348L260 293 276 276H292L340 345V276Z
+    M172 276V381L120 420V276Z"/></svg>
+    <svg class="name" viewBox="0 0 856 124" aria-hidden="true"><use href="#w-all" transform="translate(12 12)" stroke="currentColor" stroke-width="9"/></svg>
+  </a>
+  <ul>
+    <li><a href="#code">Code</a></li>
+    <li class="roomy"><a href="#how">How it works</a></li>
+    <li><a href="#platforms">Platforms</a></li>
+    <li><a href="#docs">Docs</a></li>
+    <li><a class="gh-link" href="{{ repo }}" aria-label="Nethertun on GitHub" title="GitHub"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg></a></li>
+  </ul>
+</nav>
+
+<header class="sky" id="top">
+  <div class="land" aria-hidden="true">
+    <div class="valley">
+    <img class="ly far" src="/img/far-small.webp" srcset="/img/far-small.webp 1440w, /img/far.webp 2880w" sizes="max(100vw, 160svh)" alt="" fetchpriority="high">
+    <div class="fog f1"></div>
+    <img class="ly mid" src="/img/mid-small.avif" srcset="/img/mid-small.avif 1440w, /img/mid.avif 2880w" sizes="max(100vw, 160svh)" alt="" fetchpriority="high">
+    <div class="ly mid"><canvas id="cable"></canvas></div>
+    <noscript><img class="ly mid" src="/img/cable.avif" alt=""></noscript>
+    <svg class="ly mid light" viewBox="0 0 1440 750" preserveAspectRatio="xMidYMax slice">
+      <defs><linearGradient id="to-sky" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#dcecf5" stop-opacity=".5"/><stop offset=".35" stop-color="#cfe4f0" stop-opacity=".17"/><stop offset="1" stop-color="#cfe4f0" stop-opacity="0"/></linearGradient></defs>
+      <path d="M835 545L819 375H869L852 545Z"/><path d="M838 545L830 425H857L849 545Z"/>
+    </svg>
+    <div class="fog f2"></div>
+    <img class="ly near" src="/img/near-small.avif" srcset="/img/near-small.avif 1440w, /img/near.avif 2880w" sizes="max(100vw, 160svh)" alt="" fetchpriority="high">
+    <canvas id="snow"></canvas>
+    </div>
+  </div>
+  <div class="say">
+    <p class="runes"><span role="img" title="tún · the enclosed yard round a house" aria-label="tún · the enclosed yard round a house">ᛏᚢᚾ</span></p>
+    <h1><span class="sr">Nethertun. </span>One virtual network interface <br>for all your platforms.</h1>
+  </div>
+  <svg class="word" viewBox="-12 -14 856 160" aria-hidden="true">
+    <defs>
+      <g id="w-nether" fill="none" stroke-linecap="square" stroke-linejoin="miter"><path d="M0 100V0L64 100V0"/><path transform="translate(96 0)" d="M64 0H0V100H64M0 50H46"/><path transform="translate(192 0)" d="M0 0H64M32 0V100"/><path transform="translate(288 0)" d="M0 0V100M64 0V100M0 50H64"/><path transform="translate(384 0)" d="M64 0H0V100H64M0 50H46"/><path transform="translate(480 0)" d="M0 100V0H46L64 18V32L46 50H0M28 50L64 100"/></g>
+      <g id="w-tun" fill="none" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(576 0)" d="M0 0H64M32 0V100"/><path transform="translate(672 0)" d="M0 0V78L14 100H50L64 78V0"/><path transform="translate(768 0)" d="M0 100V0L64 100V0"/></g>
+      <g id="w-all"><use href="#w-nether"/><use href="#w-tun"/></g>
+      <clipPath id="w-above"><rect x="-20" y="-20" width="884" height="82"/></clipPath>
+      <clipPath id="w-below"><rect x="-20" y="62" width="884" height="100"/></clipPath>
+    </defs>
+    <use href="#w-all" clip-path="url(#w-above)" stroke="#10181f" stroke-width="6"/>
+    <g clip-path="url(#w-below)"><use href="#w-nether" transform="translate(0 5)" stroke="#8ec9f0" stroke-width="2.4"/><use href="#w-tun" transform="translate(0 5)" stroke="#ff5a3c" stroke-width="6"/></g>
+  </svg>
+</header>
+
+<main class="earth" id="main">
+{#- The light of the port, down through the ice, with data in it. It has no
+    lines, which would read as part of the wordmark. #}
+<svg class="injector" viewBox="0 0 200 120" aria-hidden="true">
+  <defs>
+    <radialGradient id="seep" cx=".5" cy="0" r="1" gradientTransform="matrix(.5 0 0 1 .25 0)"><stop stop-color="#a9d8f5" stop-opacity=".34"/><stop offset=".35" stop-color="#8ec9f0" stop-opacity=".13"/><stop offset="1" stop-color="#8ec9f0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="shaft" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(17 0 0 116 100 0)"><stop stop-color="#bfe4fa" stop-opacity=".42"/><stop offset=".4" stop-color="#a9d8f5" stop-opacity=".2"/><stop offset="1" stop-color="#8ec9f0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="mote-in"><stop offset=".35" stop-color="#ff8a66"/><stop offset="1" stop-color="#ff8a66" stop-opacity="0"/></radialGradient>
+    <radialGradient id="mote-out"><stop offset=".35" stop-color="#bfe4fa"/><stop offset="1" stop-color="#bfe4fa" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="200" height="120" fill="url(#seep)"/>
+  <rect x="80" width="40" height="118" fill="url(#shaft)"/>
+  <circle class="in" cx="97" r="2.3" fill="url(#mote-in)"/><circle class="in" cx="104" r="2.0" fill="url(#mote-in)"/><circle class="in" cx="100" r="2.1" fill="url(#mote-in)"/><circle class="out" cx="94" r="2.0" fill="url(#mote-out)"/><circle class="out" cx="106" r="1.8" fill="url(#mote-out)"/>
+</svg>
+
+<section class="intro wrap">
+  <p class="lead">Ethernet leads to a wire. Wi-Fi leads to the air.<br><strong>Nethertun leads to your software.</strong></p>
+  <div class="get">
+{%- set id = "cmd" %}
+{% include "partials/install.html" %}
+  </div>
+  <div class="roots">
+    <ul><li>Linux</li><li>macOS</li><li>Windows</li><li>Android</li><li>iOS</li></ul>
+    <svg viewBox="0 0 1000 190" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke-width="1.5">
+        <path d="M100 0V40L170 96H440L500 144"/><path d="M300 0V52L340 84H460L500 116"/><path d="M500 0V190"/><path d="M700 0V52L660 84H540L500 116"/><path d="M900 0V40L830 96H560L500 144"/>
+      </g>
+      <g class="flow" fill="none">
+        <path pathLength="100" d="M100 0V40L170 96H440L500 144V190"/><path pathLength="100" d="M300 0V52L340 84H460L500 116V190"/><path pathLength="100" d="M500 0V190"/><path pathLength="100" d="M700 0V52L660 84H540L500 116V190"/><path pathLength="100" d="M900 0V40L830 96H560L500 144V190"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="wrap" id="code">
+  <h2>Write once, <br>compile everywhere.</h2>
+  <p class="sub">Say what the interface should be: its addresses, routes and DNS servers. Nethertun gets there each system’s own way.</p>
+  <div class="bench cut">
+    <figure class="code">
+      <figcaption class="head"><b>main.rs</b><button class="copy" type="button" data-copy="sample" aria-label="Copy the code" title="Copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ok" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-done"/></svg></button><span class="sr" role="status"></span></figcaption>
+      {%- set sample = get_page(path="samples/tunnel.md") %}
+      {{ sample.content | replace(from="<pre", to='<pre id="sample" tabindex="0" role="region" aria-label="A tunnel in Rust"') | safe }}
+    </figure>
+    <fieldset class="pick">
+      <legend class="head">The same file, built for</legend>
+      <div class="opts">
+        <label><input type="radio" name="sys" id="s1" checked><span>Linux</span></label>
+        <label><input type="radio" name="sys" id="s2"><span>macOS</span></label>
+        <label><input type="radio" name="sys" id="s3"><span>Windows</span></label>
+        <label><input type="radio" name="sys" id="s4"><span>Android</span></label>
+        <label><input type="radio" name="sys" id="s5"><span>iOS</span></label>
+      </div>
+      <dl class="how h1"><dt>Target</dt><dd><code>x86_64-unknown-linux-gnu</code></dd><dt>Interface</dt><dd>the kernel’s TUN device</dd><dt>Route order</dt><dd>routing tables and rules of its own</dd><dt>DNS</dt><dd>systemd-resolved, or <code>resolv.conf</code></dd><dt>Runs with</dt><dd><code>CAP_NET_ADMIN</code></dd></dl>
+      <dl class="how h2"><dt>Target</dt><dd><code>aarch64-apple-darwin</code></dd><dt>Interface</dt><dd>a <code>utun</code></dd><dt>Route order</dt><dd>takes the place of the system’s route, and puts it back</dd><dt>DNS</dt><dd>the system’s configuration store</dd><dt>Runs with</dt><dd>root</dd></dl>
+      <dl class="how h3"><dt>Target</dt><dd><code>x86_64-pc-windows-msvc</code></dd><dt>Interface</dt><dd>a Wintun adapter</dd><dt>Route order</dt><dd>the metrics Windows compares</dd><dt>DNS</dt><dd>the Name Resolution Policy Table</dd><dt>Runs with</dt><dd>an administrator, and <code>wintun.dll</code></dd></dl>
+      <dl class="how h4"><dt>Target</dt><dd><code>aarch64-linux-android</code></dd><dt>Interface</dt><dd>the tunnel of a <code>VpnService</code></dd><dt>Route order</dt><dd>the tunnel’s own settings</dd><dt>DNS</dt><dd>the tunnel’s own settings</dd><dt>Runs with</dt><dd>a VPN app, which hands over its service once</dd></dl>
+      <dl class="how h5"><dt>Target</dt><dd><code>aarch64-apple-ios</code></dd><dt>Interface</dt><dd>a packet tunnel</dd><dt>Route order</dt><dd>the tunnel’s own settings</dd><dt>DNS</dt><dd>the tunnel’s own settings</dd><dt>Runs with</dt><dd>a VPN app, which hands over its provider once</dd></dl>
+    </fieldset>
+  </div>
+</section>
+
+<section class="wrap" id="how">
+  <h2>A real interface <br>to the system.</h2>
+  <p class="sub">It has a name, addresses, routes and DNS servers. Applications use it without knowing it is there.</p>
+  {% include "partials/device.html" %}
+  <div class="pair">
+    <div><h3>Tun</h3><p>Carries IP packets, one per read or write. What a VPN needs.</p></div>
+    <div><h3>Tap</h3><p>Carries Ethernet frames. Native where the system has one, and emulated elsewhere, phones included.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="care">
+  <h2>The hard parts <br>are underground.</h2>
+  <ol class="care">
+    <li><h3>One order of routes</h3><p>Yours can go before the system’s own or wait in reserve behind it. The order holds on every system.</p></li>
+    <li><h3>Checked, not assumed</h3><p>After each change Nethertun reads back what the system holds. A change that fails part way is undone, and the error tells you if anything remains.</p></li>
+    <li><h3>Clean after a crash</h3><p>Tag what your program sets, and its next run removes what a killed one left behind.</p></li>
+    <li><h3>Your own way out</h3><p><code>protect</code> keeps a socket off the interface, so a tunnel never carries itself.</p></li>
+    <li><h3>Blocking or async</h3><p>Read in a plain loop, or wait for the device from any async runtime.</p></li>
+    <li><h3>No other crates</h3><p>Nethertun depends on none. Each <code>unsafe</code> call has a comment that says why it is sound.</p></li>
+  </ol>
+</section>
+
+<section class="wrap" id="platforms">
+  <h2>What each <br>platform can do.</h2>
+  <p class="sub">Where a platform lacks a feature, Nethertun builds it if the system offers a way. Where it can’t, <code>supported()</code> tells your program beforehand. One suite of tests holds the platforms to the same behaviour.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Features by platform">
+  <table class="grid">
+    <thead><tr><th scope="col">Feature</th><th scope="col">Linux</th><th scope="col">macOS</th><th scope="col">Windows</th><th scope="col">Android</th><th scope="col">iOS</th></tr></thead>
+    <tbody>
+{%- set rows = [
+  ["TUN interface", "yes yes yes yes yes"],
+  ["TAP interface, native or emulated", "yes yes yes yes yes"],
+  ["Addresses, MTU and routes", "yes yes yes yes yes"],
+  ["Route order: before the system’s own, or in reserve", "yes yes yes yes yes"],
+  ["DNS servers for every name", "yes yes yes yes yes"],
+  ["DNS servers for chosen domains", "part part yes no part"],
+  ["Keeping a socket off the interface", "yes yes yes yes yes"],
+  ["Cleanup after a crash", "yes yes yes yes yes"],
+  ["Choosing the interface’s name", "yes no yes no no"],
+  ["Handing the interface to another process", "yes yes yes part no"],
+  ["Changing routes of other interfaces", "yes yes yes no no"]] %}
+{%- for row in rows %}
+      <tr><th scope="row">{{ row[0] }}</th>{% for c in row[1] | split(pat=" ") %}{% if c == "yes" %}<td class="y"><span class="sr">Yes</span></td>{% elif c == "part" %}<td class="y part"><span class="sr">Yes, with a condition</span></td>{% else %}<td class="n"><span class="sr">No</span></td>{% endif %}{% endfor %}</tr>
+{%- endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="fine"><span class="y part key" aria-hidden="true"></span>With a condition. DNS for chosen domains needs systemd-resolved on Linux; on iOS, and in a Network Extension on macOS, it doesn’t work beside a default route through the tunnel. Android hands the interface over only between processes of the same app.</p>
+  <p class="fine">On Linux, Nethertun also sets the kernel’s policy routing: rules and tables that none of the other four has. Some features depend on the system’s version or set-up. The <a href="{{ repo }}#features-by-system">full table</a> has every feature with its conditions. Nethertun builds for 64-bit systems.</p>
+</section>
+
+<section class="wrap docs"><div class="hedge cut" id="docs"><div class="inside">
+  <svg class="tun" viewBox="0 0 252 128" role="img" aria-label="The runes ᛏᚢᚾ, tún"><path d="M36 124V4M6 36L36 4L66 36M100 124V4L152 34V124M216 4V124M190 46L242 82"/></svg>
+  <p class="gloss"><i lang="non">tún</i>, Old Norse: the enclosed yard round a house</p>
+  <p class="kicker">Documentation</p>
+  <h2>Plug in.</h2>
+  <p class="sub">Linux, macOS, Windows, Android and iOS. MIT or Apache-2.0.</p>
+{%- set id = "cmd-docs" %}
+{% include "partials/install.html" %}
+  <p class="links"><a class="main cut" href="{{ repo }}/blob/main/GUIDE.md">Read the guide</a>{% if released %}<a class="cut" href="https://docs.rs/{{ config.extra.crate }}">API docs</a>{% endif %}<a class="cut" href="{{ repo }}"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>{% if released %}<a class="cut" href="https://crates.io/crates/{{ config.extra.crate }}">crates.io</a>{% endif %}</p>
+  <ul class="shelf">
+    <li><a href="{{ repo }}/blob/main/GUIDE.md#making-an-interface">First interface</a><span>Name it, address it, read a packet.</span></li>
+    <li><a href="{{ repo }}/blob/main/GUIDE.md#a-vpn-client">VPN client</a><span>All traffic through your tunnel.</span></li>
+    <li><a href="{{ repo }}/blob/main/GUIDE.md#phones">Phones</a><span>Inside an app on Android and iOS.</span></li>
+    <li><a href="{{ repo }}/tree/main/examples">Examples</a><span>Short programs to build and run.</span></li>
+    <li><a href="{{ repo }}#features-by-system">Features by platform</a><span>What works where.</span></li>
+    <li><a href="{{ repo }}#limitations">Limitations</a><span>What Nethertun doesn’t do.</span></li>
+  </ul>
+</div></div></section>
+</main>
+
+<footer class="earth foot"><div class="wrap">
+  <div>
+    <p class="runes"><span role="img" title="tún · the enclosed yard round a house" aria-label="tún · the enclosed yard round a house">ᛏᚢᚾ</span></p>
+    <p>Nethertun is part of <a href="https://veiledproject.org">the Veiled Project</a>.</p>
+{%- if not released %}
+    <p>Not released yet on crates.io: expect the API to change before 1.0.</p>
+{%- elif major == 0 %}
+    <p>Version {{ version }}: expect the API to change before 1.0.</p>
+{%- endif %}
+  </div>
+  <div>
+    <p>Free and open source, under the <a href="{{ repo }}/blob/main/LICENSE-MIT">MIT</a> or <a href="{{ repo }}/blob/main/LICENSE-APACHE">Apache 2.0</a> licence, at your choice.</p>
+    <p>Linux, macOS, Windows, Android, iOS, Rust and Wintun are trademarks of their owners.</p>
+  </div>
+</div></footer>
+{%- for script in ["scene", "page"] %}
+<script src="/js/{{ script }}.js?v={{ get_hash(path="js/" ~ script ~ ".js", sha_type=256, base64=false) | truncate(length=10, end="") }}"></script>
+{%- endfor %}
+</body>
+</html>
