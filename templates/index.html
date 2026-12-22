@@ -224,30 +224,40 @@
   <div class="scroll" tabindex="0" role="region" aria-label="Features by platform">
   <table class="grid">
     <thead><tr><th scope="col">Feature</th><th scope="col">Linux</th><th scope="col">macOS</th><th scope="col">Windows</th><th scope="col">Android</th><th scope="col">iOS</th></tr></thead>
-    <tbody>
 {%- set rows = [
+  ["On every platform"],
   ["TUN interface", "yes yes yes yes yes"],
   ["TAP interface, native or emulated", "yes yes yes yes yes"],
-  ["Addresses, MTU and routes", "yes yes yes yes yes"],
+  ["IPv4 and IPv6 addresses, and MTU", "yes yes yes yes yes"],
+  ["Routes", "yes yes yes yes yes"],
   ["Route order: before the system’s own, or in reserve", "yes yes yes yes yes"],
-  ["Routes for bound sockets only", "yes part part no part"],
-  ["DNS servers for every name", "part yes yes yes yes"],
-  ["DNS servers for chosen domains", "part part yes no part"],
+  ["DNS servers", "yes yes yes yes yes"],
   ["Keeping a socket off the interface", "yes yes yes yes yes"],
-  ["Cleanup after a crash", "yes yes yes yes yes"],
-  ["Choosing the interface’s name", "yes no yes no no"],
-  ["Handing the interface to another process", "yes yes yes part part"],
   ["Watching interfaces, addresses and routes", "yes yes yes yes yes"],
+  ["Cleanup after a crash", "yes yes yes yes yes"],
+  ["Advanced, where the platform allows it"],
+  ["Handing the interface to another process", "yes yes yes part part"],
+  ["Split DNS: servers for chosen domains", "part part yes no part"],
+  ["Routes for bound sockets only", "yes part part no part"],
   ["Changing other interfaces’ addresses and routes", "yes yes yes no no"]] %}
+    <tbody>
 {%- for row in rows %}
+{%- if row | length == 1 %}
+{%- if not loop.first %}
+    </tbody>
+    <tbody>
+{%- endif %}
+      <tr class="part-of"><th scope="rowgroup" colspan="6"><span>{{ row[0] }}</span></th></tr>
+{%- else %}
       <tr><th scope="row">{{ row[0] }}</th>{% for c in row[1] | split(pat=" ") %}{% if c == "yes" %}<td class="y"><span class="sr">Yes</span></td>{% elif c == "part" %}<td class="y part"><span class="sr">Yes, with a condition</span></td>{% else %}<td class="n"><span class="sr">No</span></td>{% endif %}{% endfor %}</tr>
+{%- endif %}
 {%- endfor %}
     </tbody>
   </table>
   </div>
-  <p class="fine"><span class="y part key" aria-hidden="true"></span>With a condition. On Linux, DNS needs systemd-resolved, or for every name an <code>/etc/resolv.conf</code> that isn’t a link. On iOS, and in a Network Extension on macOS, DNS for chosen domains doesn’t work beside a default route through the tunnel. Android and iOS hand the interface over only within one app.</p>
-  <p class="fine">On macOS and Windows, routes for bound sockets can serve other sockets too, and a Network Extension on macOS has no such routes. On iOS, a bound socket enters the tunnel for every destination.</p>
-  <p class="fine">On Linux, Nethertun also sets the kernel’s policy routing: rules and tables that none of the other four has. Some features depend on the system’s version or set-up. The <a href="{{ repo }}#features-by-system">full table</a> has every feature with its conditions. Nethertun builds for 64-bit systems.</p>
+  <p class="fine"><span class="y part key" aria-hidden="true"></span>With a condition. Android and iOS hand the interface over only within one app. Split DNS needs systemd-resolved on Linux; on iOS, and in a Network Extension on macOS, it doesn’t work beside a default route through the tunnel. On macOS and Windows, routes for bound sockets can serve other sockets too, and a Network Extension on macOS has no such routes. On iOS, a bound socket enters the tunnel for every destination.</p>
+  <p class="fine">Your program names the interface on Linux and Windows; the other three name it themselves. On Linux, DNS servers go through systemd-resolved, or into <code>/etc/resolv.conf</code> where it doesn’t run, unless that file is a link another program manages. Only Linux has policy routing, and Nethertun sets its rules and tables too.</p>
+  <p class="fine">The <a href="{{ repo }}#features-by-system">full table</a> has every feature with its conditions, some of which depend on the system’s version or set-up. Nethertun builds for 64-bit systems.</p>
 </section>
 
 <section class="wrap docs"><div class="hedge cut" id="docs"><div class="inside">
