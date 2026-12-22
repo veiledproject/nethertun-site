@@ -202,7 +202,7 @@
   {% include "partials/device.html" %}
   <div class="pair">
     <div><h3>Tun</h3><p>Carries IP packets, one per read or write. What a VPN needs.</p></div>
-    <div><h3>Tap</h3><p>Carries Ethernet frames. Native where the system has one, and emulated elsewhere, phones included.</p></div>
+    <div><h3>Tap</h3><p>Carries Ethernet frames. Native where the system has one. Elsewhere, phones included, Nethertun emulates one for IP traffic.</p></div>
   </div>
 </section>
 
@@ -227,7 +227,7 @@
 {%- set rows = [
   ["On every platform"],
   ["Create a TUN interface", "yes yes yes yes yes"],
-  ["Create a TAP interface", "yes yes yes yes yes"],
+  ["Create a TAP interface, for IP traffic", "yes yes yes yes yes"],
   ["Set IPv4 and IPv6 addresses", "yes yes yes yes yes"],
   ["Set the MTU", "yes yes yes yes yes"],
   ["Set routes, including the default route", "yes yes yes yes yes"],
@@ -237,6 +237,7 @@
   ["Watch for network changes", "yes yes yes yes yes"],
   ["Clean up after a crash", "yes yes yes yes yes"],
   ["Advanced"],
+  ["Create a native TAP interface, for any traffic", "yes part part no no"],
   ["Hand the interface to another process", "yes yes yes part part"],
   ["Set DNS servers per domain", "part part yes no part"],
   ["Limit a route to chosen sockets", "yes part part no part"],
@@ -256,8 +257,15 @@
     </tbody>
   </table>
   </div>
-  <p class="fine"><span class="y part key" aria-hidden="true"></span>With a condition. On Android and iOS, the other process must belong to the same app. DNS servers per domain need systemd-resolved on Linux; on iOS, and in a Network Extension on macOS, they don’t work beside a default route through the tunnel. A route for chosen sockets serves those bound to the interface. On macOS and Windows it can serve others too, and a Network Extension on macOS has none. On iOS it leads to every destination.</p>
-  <p class="fine">Where the system has no TAP interface to use, Nethertun emulates one that carries IP. Linux and Windows let your program choose the interface’s name. On Linux, DNS servers need systemd-resolved, or an <code>/etc/resolv.conf</code> that isn’t a link. Only Linux has policy routing, and Nethertun sets that too.</p>
+  <p class="fine"><span class="y part key" aria-hidden="true"></span>With a condition:</p>
+  <ul class="fine notes">
+    <li><b>Native TAP</b> needs OpenVPN’s driver on Windows, and isn’t available in a Network Extension on macOS.</li>
+    <li><b>Another process</b> must belong to the same app on Android and iOS.</li>
+    <li><b>DNS servers per domain</b> need systemd-resolved on Linux. On iOS, and in a Network Extension on macOS, they don’t work beside a default route through the tunnel.</li>
+    <li><b>A route for chosen sockets</b> serves those bound to the interface. On macOS and Windows it can serve others too, and a Network Extension on macOS has none. On iOS it leads to every destination.</li>
+  </ul>
+  <p class="fine">Bridging needs a native TAP interface: ask for <code>TapMode::Native</code>, which fails where the system has none. An emulated one carries IPv4 and IPv6 for this machine alone.</p>
+  <p class="fine">Linux and Windows let your program choose the interface’s name. On Linux, DNS servers need systemd-resolved, or an <code>/etc/resolv.conf</code> that isn’t a link. Only Linux has policy routing, and Nethertun sets that too.</p>
   <p class="fine">The <a href="{{ repo }}#features-by-system">full table</a> has every feature with its conditions, some of which depend on the system’s version or set-up. Nethertun builds for 64-bit systems.</p>
 </section>
 
