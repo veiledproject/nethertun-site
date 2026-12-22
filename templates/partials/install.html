@@ -1,7 +1,7 @@
 {#- The install line, and below it the state of the release: unreleased
     below 0.1.0, the version below 1.0, and nothing from 1.0 on. -#}
     <div class="install cut"><code><span class="prompt" aria-hidden="true">$</span><span id="{{ id }}">cargo add <span class="pkg">{{ config.extra.crate }}</span></span></code><button class="copy" type="button" data-copy="{{ id }}" aria-label="Copy the command" title="Copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ok" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-done"/></svg></button><span class="sr" role="status"></span></div>
-    <p class="fine state">Rust library{% if msrv %} for Rust {{ msrv }} or later{% endif %}
+    <p class="fine state">Rust library{% if msrv %}, for Rust {{ msrv }} or later{% endif %}
 {%- if not released %} <span class="chip" title="Not on crates.io yet: the first release is in preparation.">Unreleased</span>
 {%- elif major == 0 %} <span class="chip" title="Before 1.0, the API may change.">Version {{ version }}</span>
 {%- endif %}</p>

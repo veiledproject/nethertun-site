@@ -108,9 +108,9 @@ To serve it at the address that `config.toml` names:
 ## Trademarks
 
 The MIT licence covers this site's code, text and images, not the names
-and marks it shows. Linux, macOS, Windows, Android, iOS, Rust and Wintun
-are trademarks of their owners. The GitHub mark is a trademark of GitHub,
-Inc., drawn from its Octicons (MIT).
+and marks it shows. Linux, macOS, Windows, Android, iOS, Rust, Wintun
+and OpenVPN are trademarks of their owners. The GitHub mark is a
+trademark of GitHub, Inc., drawn from its Octicons (MIT).
 
 ## Contributing
 

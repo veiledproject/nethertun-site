@@ -64,7 +64,7 @@
 {% if released %} "version": "{{ version }}",
 {% endif %} "license": ["https://spdx.org/licenses/MIT.html", "https://spdx.org/licenses/Apache-2.0.html"],
  "keywords": ["Rust", "networking", "TUN", "TAP", "VPN", "virtual network interface"],
- "isPartOf": {"@type": "Organization", "name": "The Veiled Project", "url": "https://veiledproject.org/"}}
+ "publisher": {"@type": "Organization", "name": "The Veiled Project", "url": "https://veiledproject.org/"}}
 </script>
 <link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/JetBrainsMono-Medium.woff2" as="font" type="font/woff2" crossorigin>
@@ -187,11 +187,11 @@
         <label><input type="radio" name="sys" id="s4"><span>Android</span></label>
         <label><input type="radio" name="sys" id="s5"><span>iOS</span></label>
       </div>
-      <dl class="how h1"><dt>Target</dt><dd><code>x86_64-unknown-linux-gnu</code></dd><dt>Interface</dt><dd>the kernel’s TUN device</dd><dt>Route order</dt><dd>routing tables and rules of its own</dd><dt>DNS</dt><dd>systemd-resolved, or <code>resolv.conf</code></dd><dt>Runs with</dt><dd><code>CAP_NET_ADMIN</code></dd></dl>
+      <dl class="how h1"><dt>Target</dt><dd><code>x86_64-unknown-linux-gnu</code></dd><dt>Interface</dt><dd>the kernel’s TUN device</dd><dt>Route order</dt><dd>Nethertun’s own routing tables and rules</dd><dt>DNS</dt><dd>systemd-resolved, or <code>resolv.conf</code></dd><dt>Runs with</dt><dd><code>CAP_NET_ADMIN</code></dd></dl>
       <dl class="how h2"><dt>Target</dt><dd><code>aarch64-apple-darwin</code></dd><dt>Interface</dt><dd>a <code>utun</code></dd><dt>Route order</dt><dd>takes the place of the system’s route, and puts it back</dd><dt>DNS</dt><dd>the system’s configuration store</dd><dt>Runs with</dt><dd>root</dd></dl>
       <dl class="how h3"><dt>Target</dt><dd><code>x86_64-pc-windows-msvc</code></dd><dt>Interface</dt><dd>a Wintun adapter</dd><dt>Route order</dt><dd>the metrics Windows compares</dd><dt>DNS</dt><dd>the Name Resolution Policy Table</dd><dt>Runs with</dt><dd>an administrator, and <code>wintun.dll</code></dd></dl>
-      <dl class="how h4"><dt>Target</dt><dd><code>aarch64-linux-android</code></dd><dt>Interface</dt><dd>the tunnel of a <code>VpnService</code></dd><dt>Route order</dt><dd>the tunnel’s own settings</dd><dt>DNS</dt><dd>the tunnel’s own settings</dd><dt>Runs with</dt><dd>a VPN app, which hands over its service once</dd></dl>
-      <dl class="how h5"><dt>Target</dt><dd><code>aarch64-apple-ios</code></dd><dt>Interface</dt><dd>a packet tunnel</dd><dt>Route order</dt><dd>the tunnel’s own settings</dd><dt>DNS</dt><dd>the tunnel’s own settings</dd><dt>Runs with</dt><dd>a VPN app, which hands over its provider once</dd></dl>
+      <dl class="how h4"><dt>Target</dt><dd><code>aarch64-linux-android</code></dd><dt>Interface</dt><dd>the tunnel of a <code>VpnService</code></dd><dt>Route order</dt><dd>the tunnel’s own settings</dd><dt>DNS</dt><dd>the tunnel’s own settings</dd><dt>Runs with</dt><dd>a VPN app, which hands its service to <code>setup()</code> once</dd></dl>
+      <dl class="how h5"><dt>Target</dt><dd><code>aarch64-apple-ios</code></dd><dt>Interface</dt><dd>a packet tunnel</dd><dt>Route order</dt><dd>the tunnel’s own settings</dd><dt>DNS</dt><dd>the tunnel’s own settings</dd><dt>Runs with</dt><dd>a VPN app, which hands its provider to <code>setup()</code> once</dd></dl>
     </fieldset>
   </div>
 </section>
@@ -208,14 +208,14 @@
 
 <section class="wrap" id="care">
   <h2>The hard parts <br>are underground.</h2>
-  <ol class="care">
-    <li><h3>One order of routes</h3><p>Yours can go before the system’s own or wait in reserve behind it. The order holds on every system.</p></li>
+  <ul class="care">
+    <li><h3>One order of routes</h3><p>Yours can go before the system’s own, or after it as a fallback. The order is the same on every platform.</p></li>
     <li><h3>Checked, not assumed</h3><p>After each change Nethertun reads back what the system holds. A change that fails part way is undone, and the error tells you if anything remains.</p></li>
     <li><h3>Clean after a crash</h3><p>Tag what your program sets, and its next run removes what a killed one left behind.</p></li>
-    <li><h3>Your own way out</h3><p><code>protect()</code> keeps a socket off the interface, so a tunnel never carries itself.</p></li>
+    <li><h3>Your own way out</h3><p><code>protect()</code> keeps a socket off the interface, so your tunnel’s own traffic doesn’t loop back into it.</p></li>
     <li><h3>Blocking or async</h3><p>Read in a plain loop, or wait for the device from any async runtime.</p></li>
     <li><h3>No other crates</h3><p>Nethertun depends on none. Each <code>unsafe</code> call has a comment that says why it is sound.</p></li>
-  </ol>
+  </ul>
 </section>
 
 <section class="wrap" id="platforms">
@@ -260,12 +260,12 @@
   </div>
   <p class="fine"><span class="y part key" aria-hidden="true"></span>With a condition:</p>
   <ul class="fine notes">
-    <li><b>Native TAP</b> needs OpenVPN’s driver on Windows.</li>
+    <li><b>Native TAP</b> on Windows needs OpenVPN’s driver, and a program built for the machine’s own processor.</li>
     <li><b>Split DNS</b> needs systemd-resolved on Linux. On iOS, it doesn’t work while all traffic goes through the tunnel.</li>
   </ul>
   <p class="fine">An emulated TAP interface carries IPv4 and IPv6 for a single host, and a native one carries every Ethernet frame. On Linux, DNS servers need systemd-resolved, or an <code>/etc/resolv.conf</code> that isn’t a link. On Android before kernel 5.7, a bound socket leaves outside the tunnel where the tunnel has no route.</p>
-  <p class="fine">On macOS, a program can also be packaged as a Network Extension, the system’s form for VPN apps. Only there, macOS offers no native TAP, and split DNS has the limit of iOS.</p>
-  <p class="fine">The <a href="{{ repo }}#features-by-system">full table</a> has every feature and condition. Nethertun builds for 64-bit systems.</p>
+  <p class="fine">On macOS, a program can also be packaged as a Network Extension, the system’s form for VPN apps. Such a program has no native TAP, and split DNS has the same limit as on iOS.</p>
+  <p class="fine">The <a href="{{ repo }}#features-by-system">full table</a> has every feature and condition. Nethertun builds for 64-bit systems: on Linux and Android, x86-64, ARM, RISC-V and LoongArch.</p>
 </section>
 
 <section class="wrap docs"><div class="hedge cut" id="docs"><div class="inside">
@@ -293,14 +293,14 @@
     <p class="runes"><span role="img" title="tún · the enclosed yard round a house" aria-label="tún · the enclosed yard round a house">ᛏᚢᚾ</span></p>
     <p>Nethertun is part of <a href="https://veiledproject.org">the Veiled Project</a>.</p>
 {%- if not released %}
-    <p>Not released yet on crates.io: expect the API to change before 1.0.</p>
+    <p>Not yet released on crates.io: expect the API to change before 1.0.</p>
 {%- elif major == 0 %}
     <p>Version {{ version }}: expect the API to change before 1.0.</p>
 {%- endif %}
   </div>
   <div>
     <p>Free and open source, under the <a href="{{ repo }}/blob/main/LICENSE-MIT">MIT</a> or <a href="{{ repo }}/blob/main/LICENSE-APACHE">Apache 2.0</a> licence, at your choice.</p>
-    <p>Linux, macOS, Windows, Android, iOS, Rust and Wintun are trademarks of their owners.</p>
+    <p>Linux, macOS, Windows, Android, iOS, Rust, Wintun and OpenVPN are trademarks of their owners.</p>
   </div>
 </div></footer>
 {%- for script in ["scene", "page"] %}
