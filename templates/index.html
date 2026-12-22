@@ -232,10 +232,12 @@
   ["Set the MTU", "yes yes yes yes yes"],
   ["Route chosen networks through it", "yes yes yes yes yes"],
   ["Route all traffic through it", "yes yes yes yes yes"],
-  ["Set the priority of routes", "yes yes yes yes yes"],
+  ["Put a route before the system’s own", "yes yes yes yes yes"],
+  ["Keep a route in reserve", "yes yes yes yes yes"],
   ["Set DNS servers", "yes yes yes yes yes"],
   ["Change these settings while it runs", "yes yes yes yes yes"],
   ["Let a socket bypass the interface", "yes yes yes yes yes"],
+  ["Bind a socket to the interface", "yes yes yes yes yes"],
   ["Watch for network changes", "yes yes yes yes yes"],
   ["Clean up after a crash", "yes yes yes yes yes"],
   ["Where the system allows it"],
@@ -261,7 +263,7 @@
     <li><b>Native TAP</b> needs OpenVPN’s driver on Windows.</li>
     <li><b>Split DNS</b> needs systemd-resolved on Linux. On iOS, it doesn’t work while all traffic goes through the tunnel.</li>
   </ul>
-  <p class="fine">An emulated TAP interface carries IPv4 and IPv6 for a single host, and a native one carries every Ethernet frame. On Linux, DNS servers need systemd-resolved, or an <code>/etc/resolv.conf</code> that isn’t a link.</p>
+  <p class="fine">An emulated TAP interface carries IPv4 and IPv6 for a single host, and a native one carries every Ethernet frame. On Linux, DNS servers need systemd-resolved, or an <code>/etc/resolv.conf</code> that isn’t a link. On Android before kernel 5.7, a bound socket leaves outside the tunnel where the tunnel has no route.</p>
   <p class="fine">On macOS, a program can also be packaged as a Network Extension, the system’s form for VPN apps. Only there, macOS offers no native TAP, and split DNS has the limit of iOS.</p>
   <p class="fine">The <a href="{{ repo }}#features-by-system">full table</a> has every feature and condition. Nethertun builds for 64-bit systems.</p>
 </section>
