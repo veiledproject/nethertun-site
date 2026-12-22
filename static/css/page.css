@@ -33,6 +33,7 @@ a:hover { color: #fff; }
 .cut::before, .cut::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--rim); clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k)); }
 .cut::after { inset: 1px; background: var(--fill); }
 code { font-family: var(--mono); font-size: .9em; }
+:is(p, dd, li) > code { padding: .125em .375em; color: var(--ice); background: rgb(142 201 240 / 10%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* Space Grotesk's plain D; its default one has slab serifs. */
 body { font-feature-settings: "ss04"; } code, pre, .install, .picture .m, .picture .cap { font-feature-settings: normal; }
 .icons { display: none; }

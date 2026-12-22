@@ -212,7 +212,7 @@
     <li><h3>One order of routes</h3><p>Yours can go before the system’s own or wait in reserve behind it. The order holds on every system.</p></li>
     <li><h3>Checked, not assumed</h3><p>After each change Nethertun reads back what the system holds. A change that fails part way is undone, and the error tells you if anything remains.</p></li>
     <li><h3>Clean after a crash</h3><p>Tag what your program sets, and its next run removes what a killed one left behind.</p></li>
-    <li><h3>Your own way out</h3><p><code>protect</code> keeps a socket off the interface, so a tunnel never carries itself.</p></li>
+    <li><h3>Your own way out</h3><p><code>protect()</code> keeps a socket off the interface, so a tunnel never carries itself.</p></li>
     <li><h3>Blocking or async</h3><p>Read in a plain loop, or wait for the device from any async runtime.</p></li>
     <li><h3>No other crates</h3><p>Nethertun depends on none. Each <code>unsafe</code> call has a comment that says why it is sound.</p></li>
   </ol>
