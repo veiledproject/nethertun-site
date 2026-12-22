@@ -233,14 +233,15 @@
   ["Set routes, including the default route", "yes yes yes yes yes"],
   ["Set the priority of routes", "yes yes yes yes yes"],
   ["Set DNS servers", "yes yes yes yes yes"],
+  ["Change these settings while it runs", "yes yes yes yes yes"],
   ["Let a socket bypass the interface", "yes yes yes yes yes"],
   ["Watch for network changes", "yes yes yes yes yes"],
   ["Clean up after a crash", "yes yes yes yes yes"],
   ["Advanced"],
-  ["Create a native TAP interface, for any traffic", "yes part part no no"],
+  ["Create a native TAP interface, for bridging", "yes part part no no"],
   ["Hand the interface to another process", "yes yes yes part part"],
   ["Set DNS servers per domain", "part part yes no part"],
-  ["Limit a route to chosen sockets", "yes part part no part"],
+  ["Limit a route to chosen sockets", "yes part part part yes"],
   ["Change routes and addresses of other interfaces", "yes yes yes no no"]] %}
     <tbody>
 {%- for row in rows %}
@@ -262,9 +263,9 @@
     <li><b>Native TAP</b> needs OpenVPN’s driver on Windows, and isn’t available in a Network Extension on macOS.</li>
     <li><b>Another process</b> must belong to the same app on Android and iOS.</li>
     <li><b>DNS servers per domain</b> need systemd-resolved on Linux. On iOS, and in a Network Extension on macOS, they don’t work beside a default route through the tunnel.</li>
-    <li><b>A route for chosen sockets</b> serves those bound to the interface. On macOS and Windows it can serve others too, and a Network Extension on macOS has none. On iOS it leads to every destination.</li>
+    <li><b>A route for chosen sockets</b> serves those bound to the interface. On macOS and Windows it can serve others too, and a Network Extension on macOS has none. On Android it is for IPv4 alone and needs kernel 5.7 or later. On iOS, a bound socket enters the tunnel for every destination.</li>
   </ul>
-  <p class="fine">Bridging needs a native TAP interface: ask for <code>TapMode::Native</code>, which fails where the system has none. An emulated one carries IPv4 and IPv6 for this machine alone.</p>
+  <p class="fine">A native TAP interface carries every Ethernet frame and can join a bridge: ask for <code>TapMode::Native</code>. An emulated one carries IPv4 and IPv6, and the system is a single host on it.</p>
   <p class="fine">Linux and Windows let your program choose the interface’s name. On Linux, DNS servers need systemd-resolved, or an <code>/etc/resolv.conf</code> that isn’t a link. Only Linux has policy routing, and Nethertun sets that too.</p>
   <p class="fine">The <a href="{{ repo }}#features-by-system">full table</a> has every feature with its conditions, some of which depend on the system’s version or set-up. Nethertun builds for 64-bit systems.</p>
 </section>
