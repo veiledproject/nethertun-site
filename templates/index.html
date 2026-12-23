@@ -60,7 +60,7 @@
  "url": "{{ config.base_url }}/",
  "codeRepository": "{{ repo }}",
  "programmingLanguage": "Rust",
- "runtimePlatform": "Linux, macOS, Windows, Android, iOS",
+ "runtimePlatform": "Linux, macOS, Windows, Android, iOS, iPadOS",
 {% if released %} "version": "{{ version }}",
 {% endif %} "license": ["https://spdx.org/licenses/MIT.html", "https://spdx.org/licenses/Apache-2.0.html"],
  "keywords": ["Rust", "networking", "TUN", "TAP", "VPN", "virtual network interface"],
@@ -185,7 +185,7 @@
         <label><input type="radio" name="sys" id="s2"><span>macOS</span></label>
         <label><input type="radio" name="sys" id="s3"><span>Windows</span></label>
         <label><input type="radio" name="sys" id="s4"><span>Android</span></label>
-        <label><input type="radio" name="sys" id="s5"><span>iOS</span></label>
+        <label><input type="radio" name="sys" id="s5"><span>iOS, iPadOS</span></label>
       </div>
       <dl class="how h1"><dt>Target</dt><dd><code>x86_64-unknown-linux-gnu</code></dd><dt>Interface</dt><dd>the kernel’s TUN device</dd><dt>Route order</dt><dd>Nethertun’s own routing tables and rules</dd><dt>DNS</dt><dd>systemd-resolved, or <code>resolv.conf</code></dd><dt>Runs with</dt><dd><code>CAP_NET_ADMIN</code></dd></dl>
       <dl class="how h2"><dt>Target</dt><dd><code>aarch64-apple-darwin</code></dd><dt>Interface</dt><dd>a <code>utun</code></dd><dt>Route order</dt><dd>takes the place of the system’s route, and puts it back</dd><dt>DNS</dt><dd>the system’s configuration store</dd><dt>Runs with</dt><dd>root</dd></dl>
@@ -220,30 +220,30 @@
 
 <section class="wrap" id="platforms">
   <h2>What each <br>platform can do.</h2>
-  <p class="sub">Where a platform lacks a feature, Nethertun builds it if the system offers a way. Where it can’t, <code>supported()</code> tells your program beforehand. One suite of tests, run on all five platforms, holds them to the same behaviour.</p>
+  <p class="sub">Where a platform lacks a feature, Nethertun builds it if the system offers a way. Where it can’t, <code>supported()</code> tells your program beforehand. One suite of tests, run on Linux, macOS, Windows, Android and iOS, holds them to the same behaviour.</p>
   <div class="scroll" tabindex="0" role="region" aria-label="Features by platform">
   <table class="grid">
-    <thead><tr><th scope="col">Feature</th><th scope="col">Linux</th><th scope="col">macOS</th><th scope="col">Windows</th><th scope="col">Android</th><th scope="col">iOS</th></tr></thead>
+    <thead><tr><th scope="col">Feature</th><th scope="col">Linux</th><th scope="col">macOS</th><th scope="col">Windows</th><th scope="col">Android</th><th scope="col">iOS</th><th scope="col">iPadOS</th></tr></thead>
 {%- set rows = [
   ["On every platform"],
-  ["Create a TUN interface", "yes yes yes yes yes"],
-  ["Create an emulated TAP interface", "yes yes yes yes yes"],
-  ["Set IPv4 and IPv6 addresses", "yes yes yes yes yes"],
-  ["Set the MTU", "yes yes yes yes yes"],
-  ["Route chosen networks through it", "yes yes yes yes yes"],
-  ["Route all traffic through it", "yes yes yes yes yes"],
-  ["Put a route before the system’s own", "yes yes yes yes yes"],
-  ["Add a fallback route, after the system’s own", "yes yes yes yes yes"],
-  ["Set DNS servers", "yes yes yes yes yes"],
-  ["Change these settings while it runs", "yes yes yes yes yes"],
-  ["Let a socket bypass the interface", "yes yes yes yes yes"],
-  ["Bind a socket to the interface", "yes yes yes yes yes"],
-  ["Watch for network changes", "yes yes yes yes yes"],
-  ["Clean up after a crash", "yes yes yes yes yes"],
-  ["Undo everything a program set up, in one call", "yes yes yes yes yes"],
+  ["Create a TUN interface", "yes yes yes yes yes yes"],
+  ["Create an emulated TAP interface", "yes yes yes yes yes yes"],
+  ["Set IPv4 and IPv6 addresses", "yes yes yes yes yes yes"],
+  ["Set the MTU", "yes yes yes yes yes yes"],
+  ["Route chosen networks through it", "yes yes yes yes yes yes"],
+  ["Route all traffic through it", "yes yes yes yes yes yes"],
+  ["Put a route before the system’s own", "yes yes yes yes yes yes"],
+  ["Add a fallback route, after the system’s own", "yes yes yes yes yes yes"],
+  ["Set DNS servers", "yes yes yes yes yes yes"],
+  ["Change these settings while it runs", "yes yes yes yes yes yes"],
+  ["Let a socket bypass the interface", "yes yes yes yes yes yes"],
+  ["Bind a socket to the interface", "yes yes yes yes yes yes"],
+  ["Watch for network changes", "yes yes yes yes yes yes"],
+  ["Clean up after a crash", "yes yes yes yes yes yes"],
+  ["Undo everything a program set up, in one call", "yes yes yes yes yes yes"],
   ["Where the system allows it"],
-  ["Create a native TAP interface, for bridging", "yes yes part no no"],
-  ["Set DNS servers per domain, for split DNS", "part yes yes no part"]] %}
+  ["Create a native TAP interface, for bridging", "yes yes part no no no"],
+  ["Set DNS servers per domain, for split DNS", "part yes yes no part part"]] %}
     <tbody>
 {%- for row in rows %}
 {%- if row | length == 1 %}
@@ -251,7 +251,7 @@
     </tbody>
     <tbody>
 {%- endif %}
-      <tr class="part-of"><th scope="rowgroup" colspan="6"><span>{{ row[0] }}</span></th></tr>
+      <tr class="part-of"><th scope="rowgroup" colspan="7"><span>{{ row[0] }}</span></th></tr>
 {%- else %}
       <tr><th scope="row">{{ row[0] }}</th>{% for c in row[1] | split(pat=" ") %}{% if c == "yes" %}<td class="y"><span class="sr">Yes</span></td>{% elif c == "part" %}<td class="y part"><span class="sr">Yes, with a condition</span></td>{% else %}<td class="n"><span class="sr">No</span></td>{% endif %}{% endfor %}</tr>
 {%- endif %}
@@ -262,7 +262,7 @@
   <p class="fine"><span class="y part key" aria-hidden="true"></span>With a condition:</p>
   <ul class="fine notes">
     <li><b>Native TAP</b> on Windows needs OpenVPN’s driver, and a program built for the machine’s own processor.</li>
-    <li><b>Split DNS</b> needs systemd-resolved on Linux. On iOS, it doesn’t work while all traffic goes through the tunnel.</li>
+    <li><b>Split DNS</b> needs systemd-resolved on Linux. On iOS and iPadOS, it doesn’t work while all traffic goes through the tunnel.</li>
   </ul>
   <p class="fine">An emulated TAP interface carries IPv4 and IPv6 for a single host, and a native one carries every Ethernet frame. On Linux, DNS servers need systemd-resolved, or an <code>/etc/resolv.conf</code> that isn’t a link. On Android before kernel 5.7, a bound socket leaves outside the tunnel where the tunnel has no route.</p>
   <p class="fine">On macOS, a program can also be packaged as a Network Extension, the system’s form for VPN apps. Such a program has no native TAP, and split DNS has the same limit as on iOS.</p>
@@ -274,14 +274,14 @@
   <p class="gloss"><i lang="non">tún</i>, Old Norse: the enclosed yard round a house</p>
   <p class="kicker">Documentation</p>
   <h2>Plug in.</h2>
-  <p class="sub">Linux, macOS, Windows, Android and iOS. MIT or Apache-2.0.</p>
+  <p class="sub">Linux, macOS, Windows, Android, iOS and iPadOS. MIT or Apache-2.0.</p>
 {%- set id = "cmd-docs" %}
 {% include "partials/install.html" %}
   <p class="links"><a class="main cut" href="{{ repo }}/blob/main/GUIDE.md">Read the guide</a>{% if released %}<a class="cut" href="https://docs.rs/{{ config.extra.crate }}">API docs</a>{% endif %}<a class="cut" href="{{ repo }}"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>{% if released %}<a class="cut" href="https://crates.io/crates/{{ config.extra.crate }}">crates.io</a>{% endif %}</p>
   <ul class="shelf">
     <li><a href="{{ repo }}/blob/main/GUIDE.md#making-an-interface">First interface</a><span>Name it, address it, read a packet.</span></li>
     <li><a href="{{ repo }}/blob/main/GUIDE.md#a-vpn-client">VPN client</a><span>All traffic through your tunnel.</span></li>
-    <li><a href="{{ repo }}/blob/main/GUIDE.md#phones">Phones</a><span>Inside an app on Android and iOS.</span></li>
+    <li><a href="{{ repo }}/blob/main/GUIDE.md#phones">Phones</a><span>Inside an app on Android, iOS and iPadOS.</span></li>
     <li><a href="{{ repo }}/tree/main/examples">Examples</a><span>Short programs to build and run.</span></li>
     <li><a href="{{ repo }}#features-by-platform">Features by platform</a><span>What works where.</span></li>
     <li><a href="{{ repo }}#limitations">Limitations</a><span>What Nethertun doesn’t do.</span></li>
@@ -301,7 +301,7 @@
   </div>
   <div>
     <p>Free and open source, under the <a href="{{ repo }}/blob/main/LICENSE-MIT">MIT</a> or <a href="{{ repo }}/blob/main/LICENSE-APACHE">Apache 2.0</a> licence, at your choice.</p>
-    <p>Linux, macOS, Windows, Android, iOS, Rust, Wintun and OpenVPN are trademarks of their owners.</p>
+    <p>Linux, macOS, Windows, Android, iOS, iPadOS, Rust, Wintun and OpenVPN are trademarks of their owners.</p>
   </div>
 </div></footer>
 {%- for script in ["scene", "page"] %}
