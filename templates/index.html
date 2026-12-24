@@ -28,7 +28,8 @@
 {#- The release line as one number, 2 for 0.2 and 1000 for 1.0, so text for
     a coming release can wait behind it and appear with that release. -#}
 {%- set line = major * 1000 + minor -%}
-{#- tvOS and visionOS work from the release after 0.1.3, as iOS does. -#}
+{#- From the release after 0.1.3, tvOS and visionOS work as iOS does, and the
+    table has two columns for macOS. -#}
 {%- set more = line > 1 or patch > 3 -%}
 {%- set phones = ["iOS", "iPadOS"] -%}
 {%- if more -%}{%- set_global phones = ["iOS", "iPadOS", "tvOS", "visionOS"] -%}{%- endif -%}
@@ -228,28 +229,29 @@
   <p class="sub">Where a platform lacks a feature, Nethertun builds it if the system offers a way. Where it can’t, <code>supported()</code> tells your program beforehand. One suite of tests, run on Linux, macOS, Windows, Android and iOS, holds them to the same behaviour.</p>
   <div class="scroll" tabindex="0" role="region" aria-label="Features by platform">
   <table class="grid{% if more %} many{% endif %}">
-    <thead><tr><th scope="col">Feature</th><th scope="col">Linux</th><th scope="col">macOS</th><th scope="col">Windows</th><th scope="col">Android</th>{% for name in phones %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
-{#- The last mark of a row is that of every system in `phones`. #}
+    <thead><tr><th scope="col">Feature</th><th scope="col">Linux</th>{% if more %}<th scope="col">macOS <small>(root)</small></th><th scope="col">macOS <small>(app extension)</small></th>{% else %}<th scope="col">macOS</th>{% endif %}<th scope="col">Windows</th><th scope="col">Android</th>{% for name in phones %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+{#- The marks of a row: Linux, macOS as root, macOS as an app extension,
+    Windows, Android, and one for every system in `phones`. #}
 {%- set rows = [
   ["On every platform"],
-  ["Create a TUN interface", "yes yes yes yes yes"],
-  ["Create an emulated TAP interface", "yes yes yes yes yes"],
-  ["Set IPv4 and IPv6 addresses", "yes yes yes yes yes"],
-  ["Set the MTU", "yes yes yes yes yes"],
-  ["Route chosen networks through it", "yes yes yes yes yes"],
-  ["Route all traffic through it", "yes yes yes yes yes"],
-  ["Put a route before the system’s own", "yes yes yes yes yes"],
-  ["Add a fallback route, after the system’s own", "yes yes yes yes yes"],
-  ["Set DNS servers", "yes yes yes yes yes"],
-  ["Change these settings while it runs", "yes yes yes yes yes"],
-  ["Let a socket bypass the interface", "yes yes yes yes yes"],
-  ["Bind a socket to the interface", "yes yes yes yes yes"],
-  ["Watch for network changes", "yes yes yes yes yes"],
-  ["Clean up after a crash", "yes yes yes yes yes"],
-  ["Undo everything a program set up, in one call", "yes yes yes yes yes"],
+  ["Create a TUN interface", "yes yes yes yes yes yes"],
+  ["Create an emulated TAP interface", "yes yes yes yes yes yes"],
+  ["Set IPv4 and IPv6 addresses", "yes yes yes yes yes yes"],
+  ["Set the MTU", "yes yes yes yes yes yes"],
+  ["Route chosen networks through it", "yes yes yes yes yes yes"],
+  ["Route all traffic through it", "yes yes yes yes yes yes"],
+  ["Put a route before the system’s own", "yes yes yes yes yes yes"],
+  ["Add a fallback route, after the system’s own", "yes yes yes yes yes yes"],
+  ["Set DNS servers", "yes yes yes yes yes yes"],
+  ["Change these settings while it runs", "yes yes yes yes yes yes"],
+  ["Let a socket bypass the interface", "yes yes yes yes yes yes"],
+  ["Bind a socket to the interface", "yes yes yes yes yes yes"],
+  ["Watch for network changes", "yes yes yes yes yes yes"],
+  ["Clean up after a crash", "yes yes yes yes yes yes"],
+  ["Undo everything a program set up, in one call", "yes yes yes yes yes yes"],
   ["Where the system allows it"],
-  ["Create a native TAP interface, for bridging", "yes yes part no no"],
-  ["Set DNS servers per domain, for split DNS", "part yes yes no part"]] %}
+  ["Create a native TAP interface, for bridging", "yes yes no part no no"],
+  ["Set DNS servers per domain, for split DNS", "part yes part yes no part"]] %}
     <tbody>
 {%- for row in rows %}
 {%- if row | length == 1 %}
@@ -257,11 +259,12 @@
     </tbody>
     <tbody>
 {%- endif %}
-      <tr class="part-of"><th scope="rowgroup" colspan="{{ 5 + phones | length }}"><span>{{ row[0] }}</span></th></tr>
+      <tr class="part-of"><th scope="rowgroup" colspan="{% if more %}{{ 6 + phones | length }}{% else %}{{ 5 + phones | length }}{% endif %}"><span>{{ row[0] }}</span></th></tr>
 {%- else %}
       <tr><th scope="row">{{ row[0] }}</th>
 {%- for mark in row[1] | split(pat=" ") %}
 {%- set times = [1] %}
+{%- if loop.index == 3 and not more %}{% set times = [] %}{% endif %}
 {%- if loop.last %}{% set times = phones %}{% endif %}
 {%- for _ in times %}{% if mark == "yes" %}<td class="y"><span class="sr">Yes</span></td>{% elif mark == "part" %}<td class="y part"><span class="sr">Yes, with a condition</span></td>{% else %}<td class="n"><span class="sr">No</span></td>{% endif %}{% endfor %}
 {%- endfor %}</tr>
@@ -273,10 +276,10 @@
   <p class="fine"><span class="y part key" aria-hidden="true"></span>With a condition:</p>
   <ul class="fine notes">
     <li><b>Native TAP</b> on Windows needs OpenVPN’s driver, and a program built for the machine’s own processor.</li>
-    <li><b>Split DNS</b> needs systemd-resolved on Linux. On {% if more %}iOS, iPadOS, tvOS and visionOS{% else %}iOS and iPadOS{% endif %}, it doesn’t work while all traffic goes through the tunnel.</li>
+    <li><b>Split DNS</b> needs systemd-resolved on Linux. On {% if more %}iOS, iPadOS, tvOS and visionOS, and in an app extension on macOS{% else %}iOS and iPadOS{% endif %}, it doesn’t work while all traffic goes through the tunnel.</li>
   </ul>
   <p class="fine">An emulated TAP interface carries IPv4 and IPv6 for a single host, and a native one carries every Ethernet frame. On Linux, DNS servers need systemd-resolved, or an <code>/etc/resolv.conf</code> that isn’t a link. On Android before kernel 5.7, a bound socket leaves outside the tunnel where the tunnel has no route.</p>
-  <p class="fine">On macOS, a program can also be packaged as a Network Extension, the system’s form for VPN apps. Such a program has no native TAP, and split DNS has the same limit as on iOS.</p>
+  {% if more %}<p class="fine">On macOS, a program runs as root or as an app’s Network Extension, the system’s form for VPN apps. Both use the same build and the same API.</p>{% else %}<p class="fine">On macOS, a program can also be packaged as a Network Extension, the system’s form for VPN apps. Such a program has no native TAP, and split DNS has the same limit as on iOS.</p>{% endif %}
   <p class="fine">The <a href="{{ repo }}#features-by-platform">full table</a> has every feature and condition. Nethertun builds for 64-bit systems: on Linux and Android, x86-64, ARM, RISC-V and LoongArch.{% if more %} On tvOS, it needs version 17 or later.{% endif %}</p>
 </section>
 
