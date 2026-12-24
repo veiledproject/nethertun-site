@@ -295,7 +295,7 @@
   <ul class="shelf">
     <li><a href="{{ repo }}/blob/main/GUIDE.md#making-an-interface">First interface</a><span>Name it, address it, read a packet.</span></li>
     <li><a href="{{ repo }}/blob/main/GUIDE.md#a-vpn-client">VPN client</a><span>All traffic through your tunnel.</span></li>
-    <li><a href="{{ repo }}/blob/main/GUIDE.md#phones">Phones</a><span>{% if more %}Inside an app, as on Android and iOS.{% else %}Inside an app on Android, iOS and iPadOS.{% endif %}</span></li>
+    {% if more %}<li><a href="{{ repo }}/blob/main/GUIDE.md#making-a-tunnel-app">Tunnel app</a><span>Inside an app, on phones and on macOS.</span></li>{% else %}<li><a href="{{ repo }}/blob/main/GUIDE.md#phones">Phones</a><span>Inside an app on Android, iOS and iPadOS.</span></li>{% endif %}
     <li><a href="{{ repo }}/tree/main/examples">Examples</a><span>Short programs to build and run.</span></li>
     <li><a href="{{ repo }}#features-by-platform">Features by platform</a><span>What works where.</span></li>
     <li><a href="{{ repo }}#limitations">Limitations</a><span>What Nethertun doesn’t do.</span></li>
